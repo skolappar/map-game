@@ -1,11 +1,11 @@
-# Karttest – lär dig kartan – klicka rätt
+# Kartkollen – hitta platsen på kartan
 
-> Interaktivt karttest där barn och elever lär sig geografi genom att klicka ut länder, huvudstäder, floder, berg och andra platser på kartan.
+> Interaktivt geografispel där barn och elever lär sig geografi genom att klicka ut länder, huvudstäder, floder, berg och andra platser på kartan.
 
-Karttest är en gratis skolapp för geografiträning. Eleven väljer världsdel (Amerika, Europa, Afrika, Asien eller alla på en gång) och kategori, och klickar sedan på rätt plats på en interaktiv karta. Det finns ett studieläge med alla namn utsatta, ett testläge med poäng och möjlighet att öva på felen. Egna platser kan laddas upp som en textfil. Passar för mellanstadiet och uppåt, hemma eller i klassrummet, utan inloggning. Appen är publicerad på Skolappar.com, en community där föräldrar delar pedagogiska appar.
+Kartkollen är en gratis skolapp för geografiträning. En omgång är tio platser: eleven trycker på rätt plats på en interaktiv karta och får svar direkt, och efter omgången kan de missade platserna övas igen. Världsdel (Europa, Amerika, Afrika, Asien eller alla) och kategori byts när som helst, och studieläget visar alla namn. Egna platser kan laddas upp som en textfil. Passar för åk 4–9, hemma eller i klassrummet, utan inloggning. Appen är publicerad på skolappar.org, en community där föräldrar delar pedagogiska appar.
 
 ## Viktiga länkar
 
 - [Startsida](https://karttest.skolappar.org/)
 - [Starta quizet](https://karttest.skolappar.org/quiz)
-- [Skolappar.com – fler pedagogiska appar](https://www.skolappar.org/)
+- [skolappar.org – fler pedagogiska appar](https://www.skolappar.org/)

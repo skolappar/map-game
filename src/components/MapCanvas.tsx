@@ -169,6 +169,7 @@ const MapCanvas = ({ questions, correctId, pickedId, reveal, view, onPick, label
             return (
               <g
                 key={q.id}
+                data-id={q.id}
                 transform={`translate(${x} ${y})`}
                 onPointerEnter={() => setHover(q.id)}
                 onPointerLeave={() => setHover(null)}

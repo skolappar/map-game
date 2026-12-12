@@ -8,7 +8,7 @@ const Quiz = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const own = searchParams.get('own') === '1';
-  const continent = (searchParams.get('continent') as Continent) || 'amerika';
+  const continent = (searchParams.get('continent') as Continent) || 'europa';
   const [questions, setQuestions] = useState(() => getQuestionsByContinent(continent));
 
   useEffect(() => {
@@ -32,7 +32,7 @@ const Quiz = () => {
     );
   }
 
-  return <Karttest questions={questions} continent={continent} />;
+  return <Karttest key={continent} questions={questions} continent={continent} />;
 };
 
 export default Quiz;

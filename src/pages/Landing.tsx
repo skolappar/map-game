@@ -6,7 +6,7 @@ import OwnPlaces from '@/components/OwnPlaces';
 
 const Landing = () => {
   const navigate = useNavigate();
-  const continents: Continent[] = ['amerika', 'europa', 'afrika', 'asien', 'alla'];
+  const continents: Continent[] = ['europa', 'amerika', 'afrika', 'asien', 'alla'];
 
   return (
     <div className="min-h-screen bg-background">
@@ -14,13 +14,13 @@ const Landing = () => {
         <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
           <MapPin className="h-3.5 w-3.5" /> Geografi
         </span>
-        <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Karttest</h1>
+        <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Kartkollen</h1>
         <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">
           Träna på länder, huvudstäder, floder och berg – klicka på kartan där du tror
           platsen ligger. Fyra världsdelar, över hundra platser, ingen inloggning.
         </p>
         <Button size="lg" className="mt-6" onClick={() => navigate('/quiz')}>
-          Starta karttest
+          Spela
         </Button>
       </header>
 

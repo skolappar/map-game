@@ -8,7 +8,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Karttest Design System - Pedagogisk och ren design för geografitest */
+/* Kartkollen Design System - Pedagogisk och ren design för geografitest */
 
 @layer base {
   :root {
@@ -120,7 +120,7 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  /* Karttest specifika stilar */
+  /* Kartkollen specifika stilar */
   .mapboxgl-popup-content {
     @apply bg-card text-card-foreground rounded-lg shadow-lg border;
   }

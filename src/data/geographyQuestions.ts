@@ -1,4 +1,4 @@
-// Geografiska platser från bilden för karttest
+// Geografiska platser från bilden för Kartkollen
 export interface GeographyQuestion {
   id: string;
   name: string;

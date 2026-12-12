@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { ArrowLeft, RotateCcw, RefreshCw, BookOpen, Target } from 'lucide-react';
+import { RotateCcw, RefreshCw, BookOpen, Target, Globe } from 'lucide-react';
 import type { GeographyQuestion } from '@/data/geographyQuestions';
 import { Continent, continentLabels } from '@/data/allQuestions';
 import MapCanvas from '@/components/MapCanvas';
@@ -13,6 +12,10 @@ import StudyView from '@/components/StudyView';
 import { report } from '@/lib/skolappar';
 
 type Mode = 'studera' | 'testa';
+
+/** A round is ten places: short enough to finish, and each finished round is reported (round_done). */
+export const ROUND = 10;
+export const CONTINENTS: Continent[] = ['europa', 'amerika', 'afrika', 'asien', 'alla'];
 
 interface Props {
   questions: GeographyQuestion[];
@@ -22,200 +25,156 @@ interface Props {
   onClearOwn?: () => void;
 }
 
-// SKELETON
-const Karttest = ({ questions, continent = 'amerika', ownLabel, isOwn, onClearOwn }: Props) => {
+const shuffle = <T,>(list: T[]): T[] => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+declare global {
+  interface Window { __kartkollen?: { round: GeographyQuestion[]; index: number; score: number; done: boolean } }
+}
+
+const Karttest = ({ questions, continent = 'europa', ownLabel, isOwn, onClearOwn }: Props) => {
   const navigate = useNavigate();
 
   const categories = useMemo(() => [...new Set(questions.map((q) => q.category))], [questions]);
-  const [selectedCategory, setSelectedCategory] = useState('Alla');
+  const [category, setCategory] = useState('Alla');
   const [mode, setMode] = useState<Mode>('testa');
-  const [started, setStarted] = useState(false);
+  // the round: ten places drawn from the chosen world part and category (or the ones missed)
+  const [round, setRound] = useState<GeographyQuestion[]>([]);
+  const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [answered, setAnswered] = useState(0);
-  const [used, setUsed] = useState<Set<string>>(new Set());
-  const [current, setCurrent] = useState<GeographyQuestion | null>(null);
   const [picked, setPicked] = useState<GeographyQuestion | null>(null);
   const [wrong, setWrong] = useState<GeographyQuestion[]>([]);
-  const [practice, setPractice] = useState<GeographyQuestion[] | null>(null);
+  const [practice, setPractice] = useState(false);
 
-  const pool = practice ?? questions;
-  const visiblePins = useMemo(
-    () => pool.filter((q) => selectedCategory === 'Alla' || q.category === selectedCategory),
-    [pool, selectedCategory],
+  const pins = useMemo(
+    () => questions.filter((q) => category === 'Alla' || q.category === category),
+    [questions, category],
   );
-  const total = visiblePins.length;
   const placeName = isOwn ? ownLabel || 'Egna platser' : continentLabels[continent];
+  const current = round[index] ?? null;
+  const done = mode === 'testa' && round.length > 0 && index >= round.length;
 
-  const nextQuestion = () => {
-    const left = visiblePins.filter((q) => !used.has(q.id));
-    if (left.length === 0) {
-      setCurrent(null);
-      if (answered > 0) report('round_done', Math.round((score / answered) * 100));
-      return;
-    }
-    setCurrent(left[Math.floor(Math.random() * left.length)]);
-    setPicked(null);
-  };
-
-  const start = (nextMode: Mode) => {
-    const left = questions.filter((q) => selectedCategory === 'Alla' || q.category === selectedCategory);
-    setMode(nextMode);
-    setStarted(true);
+  const begin = (list: GeographyQuestion[], again = false) => {
+    const next = shuffle(list).slice(0, ROUND);
+    setRound(next);
+    setIndex(0);
     setScore(0);
-    setAnswered(0);
-    setUsed(new Set());
-    setWrong([]);
-    setPractice(null);
     setPicked(null);
-    setCurrent(nextMode === 'testa' ? left[Math.floor(Math.random() * left.length)] ?? null : null);
-    if (nextMode === 'testa' && left.length > 0) report('round_start');
+    setWrong([]);
+    setPractice(again);
+    if (next.length > 0) report('round_start');
   };
+
+  // a new world part or category starts a new round at once – no setup screen
+  useEffect(() => {
+    if (mode === 'testa') begin(pins);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pins, mode]);
+
+  useEffect(() => {
+    window.__kartkollen = { round, index, score, done };
+  }, [round, index, score, done]);
 
   const pick = (q: GeographyQuestion) => {
     if (!current || picked) return;
     setPicked(q);
-    setAnswered((n) => n + 1);
-    setUsed((s) => new Set([...s, current.id]));
     if (q.id === current.id) setScore((n) => n + 1);
     else setWrong((w) => (w.find((x) => x.id === current.id) ? w : [...w, current]));
   };
 
-  const practiceWrong = () => {
-    if (wrong.length === 0) return;
-    const list = wrong;
-    setPractice(list);
-    setScore(0);
-    setAnswered(0);
-    setUsed(new Set());
-    setWrong([]);
+  const next = () => {
+    const n = index + 1;
     setPicked(null);
-    setCurrent(list[Math.floor(Math.random() * list.length)]);
-    report('round_start');
+    setIndex(n);
+    if (n >= round.length) report('round_done', Math.round((score / Math.max(1, round.length)) * 100));
   };
 
-  if (!started) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="-ml-2 w-fit">
-              <ArrowLeft className="mr-1 h-4 w-4" />
-              Tillbaka
-            </Button>
-            <CardTitle className="text-center text-2xl">{placeName}</CardTitle>
-            <p className="mt-2 text-center text-sm text-muted-foreground">
-              {questions.length} platser{isOwn ? ' i din uppladdning' : ' att lära sig'}
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="mb-2 block text-sm font-medium">Välj kategori:</label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full rounded-md border bg-background px-3 py-2"
-              >
-                <option value="Alla">Alla kategorier</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-
-<div className="grid grid-cols-2 gap-2">
-              <Button
-                variant={mode === 'studera' ? 'default' : 'outline'}
-                className="flex h-auto flex-col gap-1 py-3"
-                onClick={() => setMode('studera')}
-              >
-                <BookOpen className="h-4 w-4" />
-                Studera
-              </Button>
-              <Button
-                variant={mode === 'testa' ? 'default' : 'outline'}
-                className="flex h-auto flex-col gap-1 py-3"
-                onClick={() => setMode('testa')}
-              >
-                <Target className="h-4 w-4" />
-                Testa
-              </Button>
-            </div>
-
-            <p className="text-center text-xs text-muted-foreground">
-              {mode === 'studera'
-                ? 'Alla platser visas med namn på kartan. Titta och lär.'
-                : 'Du får en plats och klickar var den ligger. Poäng och rätt svar direkt.'}
-            </p>
-
-            <Button onClick={() => start(mode)} className="w-full" size="lg">
-              {mode === 'studera' ? 'Börja studera' : 'Starta karttest'}
-            </Button>
-
-            <Button variant="ghost" size="sm" className="w-full" onClick={() => navigate('/egna')}>
-              Egna platser – ladda upp en textfil
-            </Button>
-
-            {isOwn && onClearOwn ? (
-              <Button variant="ghost" size="sm" className="w-full" onClick={onClearOwn}>
-                Ta bort mina platser
-              </Button>
-            ) : null}
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-const finished = mode === 'testa' && !current && answered > 0;
+  const goTo = (c: Continent) => navigate('/quiz?continent=' + c);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <div className="border-b bg-card px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/')}>
-              <ArrowLeft className="mr-1 h-4 w-4" />
-              Tillbaka
+    <div className="relative flex min-h-screen flex-col bg-background">
+      {/* The first 80 × 80 px at the top left stay empty: Skolappar's home button (Kotten) sits there. */}
+      <div className="border-b bg-card py-3 pr-4" style={{ paddingLeft: 'max(92px, env(safe-area-inset-left))' }}>
+        <div className="flex flex-wrap items-center gap-2">
+          {isOwn ? (
+            <Badge variant="secondary" className="h-11 px-3 text-sm">{placeName}</Badge>
+          ) : (
+            <label className="flex items-center gap-1.5">
+              <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="sr-only">Världsdel</span>
+              <select
+                value={continent}
+                onChange={(e) => goTo(e.target.value as Continent)}
+                className="h-11 rounded-md border bg-background px-2 text-base font-semibold"
+              >
+                {CONTINENTS.map((c) => (
+                  <option key={c} value={c}>{continentLabels[c]}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="flex items-center">
+            <span className="sr-only">Kategori</span>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="h-11 rounded-md border bg-background px-2 text-base"
+            >
+              <option value="Alla">Allt</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              variant={mode === 'studera' ? 'default' : 'outline'}
+              className="h-11"
+              onClick={() => setMode(mode === 'studera' ? 'testa' : 'studera')}
+            >
+              {mode === 'studera' ? <Target className="mr-1 h-4 w-4" /> : <BookOpen className="mr-1 h-4 w-4" />}
+              {mode === 'studera' ? 'Spela' : 'Studera'}
             </Button>
-            <h1 className="text-xl font-bold">
-              {practice ? 'Övningsläge' : mode === 'studera' ? 'Studera' : 'Karttest'}
-            </h1>
-            <Badge variant={practice ? 'destructive' : 'secondary'}>
-              {practice ? 'Övar ' + practice.length + ' platser' : selectedCategory === 'Alla' ? placeName : selectedCategory}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-3">
-            {mode === 'testa' && (
-              <div className="text-sm">
-                Poäng: <span className="font-bold text-primary">{score}/{answered}</span>
-              </div>
-            )}
-            <Button variant="outline" size="sm" onClick={() => setStarted(false)}>
-              <RotateCcw className="mr-1 h-4 w-4" />
-              Byt läge
+            <Button variant="ghost" className="h-11" onClick={() => navigate('/egna')}>
+              Egna platser
             </Button>
+            {isOwn && onClearOwn ? (
+              <Button variant="ghost" className="h-11" onClick={onClearOwn}>Ta bort mina</Button>
+            ) : null}
           </div>
         </div>
 
         {mode === 'testa' && current && (
           <div className="mt-3">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-lg font-medium">
+              <p className="text-xl font-medium">
                 Var ligger <strong>{current.name}</strong>?
               </p>
-              <Badge variant="outline">{current.category}</Badge>
+              <span className="whitespace-nowrap text-base font-semibold text-muted-foreground">
+                {index + 1} av {round.length}
+                {practice ? ' · övning' : ''}
+              </span>
             </div>
-            <Progress value={(answered / Math.max(1, total)) * 100} className="h-2" />
+            <Progress value={(index / Math.max(1, round.length)) * 100} className="h-2" />
           </div>
+        )}
+        {mode === 'testa' && round.length === 0 && (
+          <p className="mt-3 text-base text-muted-foreground">Det finns inga platser här – välj en annan kategori.</p>
         )}
       </div>
 
-{mode === 'studera' ? (
-        <StudyView places={visiblePins} view={continent} />
+      {mode === 'studera' ? (
+        <StudyView places={pins} view={continent} />
       ) : (
         <div className="relative min-h-[400px] flex-1">
           <MapCanvas
-            questions={visiblePins}
+            questions={pins}
             correctId={current?.id ?? null}
             pickedId={picked?.id ?? null}
             reveal={!!picked}
@@ -225,72 +184,68 @@ const finished = mode === 'testa' && !current && answered > 0;
 
           {picked && current && (
             <div
-              className={`absolute left-1/2 top-4 z-10 max-w-sm -translate-x-1/2 rounded-lg p-4 text-center shadow-lg ${
+              role="status"
+              className={`absolute left-1/2 top-4 z-10 w-[min(24rem,90%)] -translate-x-1/2 rounded-lg p-4 text-center shadow-lg ${
                 picked.id === current.id ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-900'
               }`}
             >
-              <p className="text-sm font-medium">
+              <p className="text-base font-medium">
                 {picked.id === current.id
                   ? 'Rätt! ' + current.name + ' ligger här.'
-                  : 'Du valde ' + picked.name + '. Rätt svar är ' + current.name + ' - grön prick.'}
+                  : 'Du valde ' + picked.name + '. ' + current.name + ' är den gröna pricken.'}
               </p>
-              <Button size="sm" variant="secondary" className="mt-2" onClick={nextQuestion}>
-                Nästa fråga
+              <Button size="lg" variant="secondary" className="mt-2 h-11" onClick={next}>
+                {index + 1 < round.length ? 'Nästa' : 'Se resultatet'}
               </Button>
             </div>
           )}
         </div>
       )}
 
-{finished && (
+      {done && (
         <div className="absolute inset-0 z-20 flex items-center justify-center overflow-auto bg-background/85 p-4">
           <Card className="w-full max-w-lg">
             <CardContent className="p-6">
-              <h2 className="mb-2 text-center text-2xl font-bold">Spelet klart!</h2>
-              <p className="mb-2 text-center text-lg">
-                Du fick <span className="font-bold text-primary">{score}</span> av {answered} rätt
-              </p>
-              <p className="mb-4 text-center text-muted-foreground">
-                {Math.round((score / Math.max(1, answered)) * 100)}% rätt
+              <h2 className="mb-2 text-center text-2xl font-bold">
+                {score === round.length ? 'Alla rätt!' : 'Omgången klar!'}
+              </h2>
+              <p className="mb-4 text-center text-lg">
+                <span className="font-bold text-primary">{score}</span> av {round.length} rätt
               </p>
 
-{wrong.length > 0 ? (
+              {wrong.length > 0 && (
                 <div className="mb-4 rounded-lg border border-destructive/20 bg-destructive/10 p-4">
-                  <h3 className="mb-2 flex items-center gap-2 font-semibold text-destructive">
-                    <RotateCcw className="h-4 w-4" />
-                    Platser att öva på ({wrong.length} stycken)
-                  </h3>
-                  <ScrollArea className="max-h-32">
-                    <ul className="text-sm">
-                      {wrong.map((q) => (
-                        <li
-                          key={q.id}
-                          className="flex items-center justify-between border-b border-border/50 py-1 last:border-0"
-                        >
-                          <span className="font-medium">{q.name}</span>
-                          <Badge variant="outline" className="text-xs">{q.category}</Badge>
-                        </li>
-                      ))}
-                    </ul>
-                  </ScrollArea>
-                  <Button onClick={practiceWrong} className="mt-3 w-full" variant="destructive">
+                  <h3 className="mb-2 font-semibold text-destructive">Platser att öva på</h3>
+                  <ul className="flex flex-wrap gap-1.5 text-sm">
+                    {wrong.map((q) => (
+                      <li key={q.id}><Badge variant="outline">{q.name}</Badge></li>
+                    ))}
+                  </ul>
+                  <Button onClick={() => begin(wrong, true)} className="mt-3 h-11 w-full" variant="destructive">
                     <RefreshCw className="mr-2 h-4 w-4" />
-                    Öva dessa igen
+                    Öva på dem
                   </Button>
-                </div>
-              ) : (
-                <div className="mb-4 rounded-lg border border-emerald-600/20 bg-emerald-600/10 p-4 text-center">
-                  <p className="font-medium text-emerald-700">Perfekt! Inga fel den här rundan!</p>
                 </div>
               )}
 
-              <div className="flex gap-2">
-                <Button onClick={() => start('testa')} className="flex-1" variant="outline">
-                  Börja om från början
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => begin(pins)} className="h-11 flex-1">
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  Tio nya platser
                 </Button>
-                <Button onClick={() => navigate('/')} variant="secondary">
-                  Tillbaka
-                </Button>
+                {!isOwn && (
+                  <select
+                    aria-label="Byt världsdel"
+                    value=""
+                    onChange={(e) => e.target.value && goTo(e.target.value as Continent)}
+                    className="h-11 flex-1 rounded-md border bg-background px-2 text-base"
+                  >
+                    <option value="">Byt världsdel …</option>
+                    {CONTINENTS.filter((c) => c !== continent).map((c) => (
+                      <option key={c} value={c}>{continentLabels[c]}</option>
+                    ))}
+                  </select>
+                )}
               </div>
             </CardContent>
           </Card>
