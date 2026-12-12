@@ -1,14 +1,21 @@
 # Karttest
 
-Ett karttest i geografi för mellanstadiet och uppåt. Eleven får namnet på ett land, en
-huvudstad, en flod eller ett berg och klickar på kartan där platsen ligger. Fyra världsdelar,
-runt 200 platser, ingen inloggning.
-
-**Spela:** https://karttest.skolappar.org · En del av [Skolappar](https://www.skolappar.org) – pedagogiska appar av föräldrar · öppen källkod (MIT)
+Geografispel där du får en plats och klickar på kartan där du tror den ligger – rätt svar visas direkt. Fyra världsdelar och över hundra länder, huvudstäder, floder och berg.
 
 ![Karttest](public/kort.png)
 
-Körs fristående, med en egen offlinekarta.
+**Spela:** https://karttest.skolappar.org · **På Skolappar:** [skolappar.org/app/karttest](https://www.skolappar.org/app/karttest) · öppen källkod (MIT)
+
+## Läroplanen
+
+Karttest följer Lgr22 och tränar det här centrala innehållet:
+
+- **Geografi, åk 1–3 – Att leva i världen:** Namn och läge på världsdelarna och världshaven samt på länder och platser som är betydelsefulla för eleven. (GE.1-3.3.3)
+- **Geografi, åk 4–6 – Geografiska förhållanden, mönster och processer:** Namn och läge på geografiska objekt i Sverige, Europa och världen. Ett urval av hav, sjöar, floder, berg, öknar, regioner, länder och städer. (GE.4-6.1.5)
+
+## Om Skolappar
+
+Karttest är en av apparna på [Skolappar](https://www.skolappar.org) – enkla pedagogiska appar som föräldrar bygger för att göra lärande tillgängligt för alla barn. Apparna följer svensk läroplan (Lgr22), är gratis att använda och är öppen källkod. Karttest körs på [Shipholm](https://shipholm.com), som driftar appar på servrar i EU.
 
 ## Vad du kan göra
 
@@ -73,6 +80,12 @@ src/
 deploy/nginx.conf           nginx-konfiguration för Docker
 ```
 
+## Bygg en egen app
+
+Koppla din AI-agent (Claude, ChatGPT, Cursor med flera) till `https://www.skolappar.org/mcp`. Agenten får byggguiden, färdiga startmallar, maskoten Kotten och kontrollerna, och den skickar in den färdiga appen för granskning.
+
+Appen kan publiceras var som helst med en publik https-adress. [Shipholm](https://shipholm.com) är gjort för det: agenten publicerar i ett steg, varje push till `main` blir en ny version och appen körs i Europa.
+
 ## Licens
 
-MIT – se [LICENSE](LICENSE).
+Koden är öppen källkod under MIT-licensen – se [LICENSE](LICENSE).
