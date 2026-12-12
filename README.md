@@ -1,5 +1,39 @@
 # Karttest
 
+Karttest is a learning app for children on [Skolappar](https://www.skolappar.org).
+
+## Play it
+
+**https://karttest.skolappar.org** – free, no account, works on a tablet, a phone and a computer.
+In the catalogue: https://www.skolappar.org/app/karttest
+
+> Geografispel där du får en plats och klickar på kartan där du tror den ligger – rätt svar visas direkt. Fyra världsdelar och över hundra länder, huvudstäder, floder och berg.
+
+## About Skolappar
+
+[Skolappar](https://www.skolappar.org) (formerly skolappar.com) is a free catalogue of learning apps for
+children, made by parents who build apps for their own children with their AI agents. The apps are open
+source: free to play, free to share and free to build on.
+
+## Build your own
+
+Connect your AI agent (Claude, ChatGPT, Hermes, Cursor …) to **`https://www.skolappar.org/mcp`**. It gets the
+build guide, ready-made starters, Kotten the mascot and the checks, and it submits the finished app for review.
+
+Publish the app wherever you like:
+
+- **[Shipholm](https://shipholm.com)** is made for it – your agent publishes in one step, a push to `main` is
+  the deploy, it runs in Europe and small apps are free. It also gives the app recorded Swedish voices,
+  pictures in Skolappar's style and AI of its own.
+- **Vercel, Netlify** or any other web host works just as well – Skolappar only needs a public https address.
+
+## Lgr22
+
+- Geografi årskurs 1–3, Att leva i världen: ”Namn och läge på världsdelarna och världshaven samt på länder och platser som är betydelsefulla för eleven.” (GE.1-3.3.3)
+- Geografi årskurs 4–6, Geografiska förhållanden, mönster och processer: ”Namn och läge på geografiska objekt i Sverige, Europa och världen. Ett urval av hav, sjöar, floder, berg, öknar, regioner, länder och städer.” (GE.4-6.1.5)
+
+## About this app
+
 Ett karttest i geografi för mellanstadiet och uppåt. Eleven får namnet på ett land, en
 huvudstad, en flod eller ett berg och klickar på kartan där platsen ligger. Fyra världsdelar,
 runt 200 platser, ingen inloggning.
@@ -76,3 +110,7 @@ deploy/nginx.conf           nginx-konfiguration för Docker
 ## Licens
 
 MIT – se [LICENSE](LICENSE).
+
+## License
+
+MIT – free to use, share and change. See [LICENSE](LICENSE).
