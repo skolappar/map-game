@@ -32,7 +32,7 @@ export const asiaQuestions: GeographyQuestion[] = [
   { id: 'as28', name: 'Manila', category: 'Huvudstäder', lat: 14.5995, lng: 120.9842, tolerance: 50 },
   { id: 'as29', name: 'Malaysia', category: 'Länder', lat: 4.2105, lng: 101.9758, tolerance: 150 },
   { id: 'as30', name: 'Kuala Lumpur', category: 'Huvudstäder', lat: 3.1390, lng: 101.6869, tolerance: 50 },
-  { id: 'as31', name: 'Bangladesh', category: 'Länder', lat: 23.6850, lng: 90.3563, tolerance: 100 },
+  { id: 'as31', name: 'Bangladesh', category: 'Länder', lat: 24.4000, lng: 89.0000, tolerance: 100 },
   { id: 'as32', name: 'Dhaka', category: 'Huvudstäder', lat: 23.8103, lng: 90.4125, tolerance: 50 },
   { id: 'as33', name: 'Afghanistan', category: 'Länder', lat: 33.9391, lng: 67.7100, tolerance: 150 },
   { id: 'as34', name: 'Kabul', category: 'Huvudstäder', lat: 34.5553, lng: 69.2075, tolerance: 50 },

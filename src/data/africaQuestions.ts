@@ -29,7 +29,7 @@ export const africaQuestions: GeographyQuestion[] = [
 
   // Floder
   { id: 'af25', name: 'Nilen', category: 'Floder', lat: 25.6872, lng: 32.6396, tolerance: 150 },
-  { id: 'af26', name: 'Kongofloden', category: 'Floder', lat: -4.3833, lng: 15.2833, tolerance: 150 },
+  { id: 'af26', name: 'Kongofloden', category: 'Floder', lat: 0.0000, lng: 18.3000, tolerance: 150 },
   { id: 'af27', name: 'Niger', category: 'Floder', lat: 11.5000, lng: 4.0000, tolerance: 150 },
   { id: 'af28', name: 'Zambezi', category: 'Floder', lat: -17.9244, lng: 25.8567, tolerance: 150 },
 

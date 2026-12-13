@@ -62,12 +62,14 @@ const MapCanvas = ({ questions, correctId, pickedId, reveal, view, onPick, label
 
   const { path, project } = useMemo(() => {
     const [[w, s], [e, n]] = VIEWS[view] ?? VIEWS.alla;
+    // The places count too: the map cannot be panned, so a place outside the frame
+    // (the Urals on a phone held upright) could be asked for but never tapped.
     const proj = geoMercator().fitExtent(
       [[PAD, PAD], [size.w - PAD, size.h - PAD]],
-      { type: 'MultiPoint', coordinates: [[w, n], [e, s]] } as any,
+      { type: 'MultiPoint', coordinates: [[w, n], [e, s], ...questions.map((q) => [q.lng, q.lat])] } as any,
     );
     return { path: geoPath(proj), project: proj };
-  }, [view, size]);
+  }, [view, size, questions]);
 
   const zoomed = useMemo(() => {
     const cx = size.w / 2;
